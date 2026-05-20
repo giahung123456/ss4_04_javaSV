@@ -1,0 +1,14 @@
+1. Sai bản chất HTTP Method (Lỗi nghiêm trọng nhất)
+Lỗi: Bạn ấy đang dùng @PostMapping cho hành động cập nhật.
+
+Giải thích: Theo chuẩn RESTful, POST được thiết kế để tạo mới một tài nguyên. Hành động cập nhật toàn bộ một tài nguyên sẵn có theo ID bắt buộc phải sử dụng PUT (hoặc PATCH nếu cập nhật một phần). Việc dùng POST ở đây làm đảo lộn ngữ nghĩa của giao thức HTTP, khiến các ứng dụng client (Web/Mobile) rất dễ tích hợp sai.
+
+2. Thiết kế URL bị thừa và phản cảm (Bad URL Design)
+Lỗi: Đường dẫn kết hợp giữa POST và PathVariable: POST /products/{productId}.
+
+Giải thích: Bản chất của POST là đẩy một thực thể mới vào một tập hợp danh từ chung (Collection), nên URL chuẩn của POST luôn là đường dẫn phẳng không chứa ID: POST /api/v1/products. Khi bạn ấy đính thêm {productId} vào sau POST, URL này vừa mang nghĩa "tạo mới" vừa mang nghĩa "trỏ vào một thằng cụ thể", gây mâu thuẫn hoàn toàn về mặt kiến trúc cấu trúc đường dẫn.
+
+3. Tiềm ẩn rủi ro bất đồng nhất dữ liệu (Data Inconsistency)
+Lỗi: Nhận ID ở hai nơi khác nhau (@PathVariable String productId và trong nội dung @RequestBody Product p).
+
+Giải thích: Điều gì sẽ xảy ra nếu ứng dụng Client gửi một Request với đường dẫn là /products/P001 (muốn sửa sản phẩm 1) nhưng trong Body JSON lại vô tình truyền "productId": "P099"? Việc bất đồng nhất dữ liệu này sẽ khiến code backend dễ bị loạn, không biết nên ưu tiên lấy ID trên URL hay ID trong Body để lưu vào cơ sở dữ liệu.
